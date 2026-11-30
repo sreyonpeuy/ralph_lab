@@ -1,8 +1,8 @@
 # Markkdown to HTML compiler
 
-![](https://github.com/sreyonpeuy/ralp_lab/workflows/doctests/badge.svg)&nbsp;
-![](https://github.com/sreyonpeuy/ralph_lab/workflows/flake8/badge.svg)&nbsp;
-![](https://github.com/sreyonpeuy/ralph_lab/workflows/command_line/badge.svg)&nbsp;
+![](https://github.com/sreyonpeuy/ralp_lab/markdown-compiler/workflows/doctests/badge.svg)&nbsp;
+![](https://github.com/sreyonpeuy/ralph_lab/markdown-compiler/workflows/flake8/badge.svg)&nbsp;
+![](https://github.com/sreyonpeuy/ralph_lab/markdown-compiler/workflows/command_line/badge.svg)&nbsp;
 
 A simple project for converting markdown files to HTML.
 
