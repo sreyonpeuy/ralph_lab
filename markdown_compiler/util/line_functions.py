@@ -27,12 +27,78 @@ def _pair(line, delim, open_tag, close_tag):
     return out
 
 
+def _is_word(c):
+    '''
+    Return True if c is a word-constituent character (a-z, A-Z, 0-9, _).
+
+    >>> _is_word('a')
+    True
+    >>> _is_word(' ')
+    False
+    >>> _is_word('0')
+    True
+    >>> _is_word('_')
+    True
+    '''
+    return c != '' and (c.isalnum() or c == '_')
+
+
+def _pair_word_boundary(line, delim, open_tag, close_tag):
+    '''
+    Replace alternating pairs of delim, but only when the delimiter
+    matches at a word boundary: the preceding character is a
+    non-word character (or the start of the input) AND the following
+    character is a word character, when the open tag is emitted; the
+    close tag is emitted when the following character is a word
+    character or the end of the input.
+
+    >>> _pair_word_boundary('This is not *italic!', '*', '<i>', '</i>')
+    'This is not *italic!'
+    >>> _pair_word_boundary('a *b* c', '*', '<i>', '</i>')
+    'a <i>b</i> c'
+    '''
+    out, i, opened = '', 0, False
+    marks = []
+    while i < len(line):
+        if line[i:i + len(delim)] == delim:
+            prev = line[i - 1] if i > 0 else ''
+            nxt = line[i + len(delim)] if i + len(delim) < len(line) else ''
+            if opened:
+                if not _is_word(nxt):
+                    marks.append(('close', i))
+                    i += len(delim)
+                    continue
+            else:
+                if (not _is_word(prev)) and nxt and not nxt.isspace():
+                    marks.append(('open', i))
+                    i += len(delim)
+                    continue
+        out += line[i]
+        i += 1
+    for pos in range(0, len(marks) - 1, 2):
+        out = out[:marks[pos][1]] + open_tag + \
+            out[marks[pos][1]:marks[pos + 1][1]] + close_tag + \
+            out[marks[pos + 1][1]:]
+    return out
+
+
 def compile_headers(line):
-    return line
+    i = 0
+    while i < len(line) and line[i] == '#':
+        i += 1
+    if i == 0 or i > 6:
+        return line
+    rest = line[i:]
+    if rest and not rest[0] == ' ':
+        return line
+    content = rest.strip()
+    if not content:
+        return line
+    return f'<h{i}> {content}' + '</h' + str(i) + '>'
 
 
 def compile_italic_star(line):
-    return line
+    return _pair_word_boundary(line, '*', '<i>', '</i>')
 
 
 def compile_italic_underscore(line):
